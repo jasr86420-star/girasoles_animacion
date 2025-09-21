@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Flores — Animación Girasoles</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --glow:#ffd54d;
+      --petal:#ffdc6a;
+      --center:#5b3b12;
+      --leaf:#2b7a2b;
+    }
+    html,body{height:100%;margin:0;font-family:inter,system-ui,arial;background:radial-gradient(circle at 20% 10%, rgba(255,221,100,0.06), transparent 8%), var(--bg);color:#fff}
+    .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:36px}
+    .card{width:900px;max-width:96%;height:600px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,0.6);position:relative;overflow:hidden}
+
+    /* Top glowing title */
+    .title{position:absolute;left:50%;transform:translateX(-50%);top:18px;font-weight:700;font-size:28px;text-align:center;letter-spacing:1px}
+    .title .neon{color:var(--glow);text-shadow:0 0 8px rgba(255,213,79,0.9),0 0 20px rgba(255,190,40,0.45)}
+
+    /* Layout of sunflower bunch */
+    .garden{position:absolute;left:50%;transform:translateX(-50%);bottom:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:28px;width:86%;height:68%;align-items:end}
+
+    /* Individual flower container */
+    .flower{width:220px;height:340px;display:flex;align-items:flex-end;justify-content:center;position:relative}
+
+    /* SVG sizing */
+    .flower svg{width:160px;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,0.6));}
+
+    /* Sway animation (slight) */
+    @keyframes sway {0%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}100%{transform:rotate(-2deg)}}
+    .stem{transform-origin:50% 100%;animation:sway 4s ease-in-out infinite}
+
+    /* Petal pulse glow */
+    @keyframes petalGlow{0%{filter:brightness(1)}50%{filter:brightness(1.18) saturate(1.05)}100%{filter:brightness(1)}}
+    .petals{animation:petalGlow 2.6s ease-in-out infinite}
+
+    /* Center rotation subtle */
+    @keyframes centerSpin{0%{transform:rotate(0deg)}100%{transform:rotate(-360deg)}}
+    .center{animation:centerSpin 120s linear infinite}
+
+    /* Leaves gentle move */
+    @keyframes leafMove{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+    .leaf{animation:leafMove 3.6s ease-in-out infinite}
+
+    /* Glow halo */
+    .halo{position:absolute;inset:auto 0 220px 0;pointer-events:none}
+    .halo::before{content:"";position:absolute;left:50%;top:36px;transform:translateX(-50%);width:540px;height:260px;border-radius:50%;background:radial-gradient(circle at 50% 35%, rgba(255,220,80,0.12), transparent 40%);filter:blur(14px)}
+
+    /* Particles canvas overlay */
+    canvas#particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+    /* Controls */
+    .controls{position:absolute;left:20px;top:18px;display:flex;gap:8px}
+    .btn{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:#fff;cursor:pointer}
+    .btn:active{transform:translateY(1px)}
+
+    /* small responsive */
+    @media (max-width:520px){.garden{grid-template-columns:repeat(2,1fr);height:62%}}
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="card">
+      <div class="title"><span class="neon">Flores Para Ti 🌻</span><div style="font-size:12px;opacity:0.8">Abre este enlace para ver la animación</div></div>
+      <div class="controls">
+        <button id="play" class="btn">Reproducir</button>
+        <button id="pause" class="btn">Pausar</button>
+      </div>
+
+      <div class="halo"></div>
+      <canvas id="particles"></canvas>
+
+      <div class="garden" id="garden">
+        <!-- Seis flores; cada una puede recibir un retraso distinto -->
+        <div class="flower" style="--d:0s">
+          <!-- SVG girasol simplificado -->
+          <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+            <g class="stem" transform="translate(100,260)">
+              <path d="M0 0 C6 -60 6 -120 0 -160" fill="none" stroke="var(--leaf)" stroke-width="7" stroke-linecap="round"></path>
+              <g transform="translate(0,-160)">
+                <g class="petals">
+                  <!-- pétalos repetidos -->
+                  <g transform="rotate(0)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(30)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(60)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(90)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(120)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(150)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(180)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(210)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(240)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(270)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(300)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(330)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                </g>
+                <circle class="center" cx="0" cy="0" r="20" fill="var(--center)"/>
+              </g>
+              <!-- hojas -->
+              <path class="leaf" d="M-8 -100 C-50 -120 -40 -80 -10 -70" fill="rgba(43,122,43,0.12)" stroke="var(--leaf)" stroke-width="3"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Duplicar con pequeñas variantes -->
+        <div class="flower" style="--d:0.15s">
+          <!-- clone -->
+          <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+            <g class="stem" transform="translate(100,260)">
+              <path d="M0 0 C-6 -50 -6 -110 0 -150" fill="none" stroke="var(--leaf)" stroke-width="7" stroke-linecap="round"></path>
+              <g transform="translate(0,-150)">
+                <g class="petals">
+                  <!-- petals same -->
+                  <g transform="rotate(0)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(30)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(60)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(90)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(120)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(150)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(180)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(210)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(240)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(270)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(300)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(330)"><ellipse rx="36" ry="14" cx="0" cy="-36" fill="var(--petal)"/></g>
+                </g>
+                <circle class="center" cx="0" cy="0" r="18" fill="var(--center)"/>
+              </g>
+              <path class="leaf" d="M8 -110 C50 -140 40 -90 10 -80" fill="rgba(43,122,43,0.12)" stroke="var(--leaf)" stroke-width="3"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="flower" style="--d:0.3s">
+          <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+            <g class="stem" transform="translate(100,260)">
+              <path d="M0 0 C6 -56 6 -120 0 -170" fill="none" stroke="var(--leaf)" stroke-width="7" stroke-linecap="round"></path>
+              <g transform="translate(0,-170)">
+                <g class="petals">
+                  <g transform="rotate(0)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(30)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(60)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(90)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(120)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(150)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(180)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(210)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(240)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(270)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(300)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(330)"><ellipse rx="42" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                </g>
+                <circle class="center" cx="0" cy="0" r="22" fill="var(--center)"/>
+              </g>
+              <path class="leaf" d="M-8 -90 C-60 -110 -40 -70 -10 -70" fill="rgba(43,122,43,0.12)" stroke="var(--leaf)" stroke-width="3"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="flower" style="--d:0.5s">
+          <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+            <g class="stem" transform="translate(100,260)">
+              <path d="M0 0 C-10 -60 -10 -120 0 -164" fill="none" stroke="var(--leaf)" stroke-width="7" stroke-linecap="round"></path>
+              <g transform="translate(0,-164)">
+                <g class="petals">
+                  <g transform="rotate(0)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(30)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(60)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(90)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(120)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(150)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(180)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(210)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(240)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(270)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(300)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(330)"><ellipse rx="38" ry="15" cx="0" cy="-36" fill="var(--petal)"/></g>
+                </g>
+                <circle class="center" cx="0" cy="0" r="20" fill="var(--center)"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="flower" style="--d:0.7s">
+          <svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+            <g class="stem" transform="translate(100,260)">
+              <path d="M0 0 C6 -60 6 -120 0 -160" fill="none" stroke="var(--leaf)" stroke-width="7" stroke-linecap="round"></path>
+              <g transform="translate(0,-160)">
+                <g class="petals">
+                  <g transform="rotate(0)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(30)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(60)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(90)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(120)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(150)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(180)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(210)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(240)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(270)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(300)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                  <g transform="rotate(330)"><ellipse rx="40" ry="16" cx="0" cy="-36" fill="var(--petal)"/></g>
+                </g>
+                <circle class="center" cx="0" cy="0" r="20" fill="var(--center)"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Particles background (small sparkles)
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let w = canvas.width = canvas.offsetWidth;
+    let h = canvas.height = canvas.offsetHeight;
+    const particles = [];
+    function rand(min,max){return Math.random()*(max-min)+min}
+    function createParticles(){
+      for(let i=0;i<80;i++){
+        particles.push({x:rand(0,w),y:rand(0,h/2),r:rand(0.8,2.6),speed:rand(0.1,0.6),alpha:rand(0.08,0.35)})
+      }
+    }
+    function resize(){w=canvas.width=canvas.offsetWidth;h=canvas.height=canvas.offsetHeight}
+    window.addEventListener('resize',resize);
+    createParticles();
+    function draw(){
+      ctx.clearRect(0,0,w,h);
+      for(const p of particles){
+        p.y -= p.speed;
+        if(p.y < -10){p.y = h + 10; p.x = rand(0,w)}
+        ctx.beginPath();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = 'rgba(255,230,150,1)';
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    // stagger animation delays on stems/petals using CSS variables
+    document.querySelectorAll('.flower').forEach((f,i)=>{
+      const delay = parseFloat(getComputedStyle(f).getPropertyValue('--d')||0);
+      const stem = f.querySelector('.stem');
+      const petals = f.querySelector('.petals');
+      const leaf = f.querySelector('.leaf');
+      if(stem) stem.style.animationDelay = `${delay}s`;
+      if(petals) petals.style.animationDelay = `${delay + 0.2}s`;
+      if(leaf) leaf.style.animationDelay = `${delay + 0.1}s`;
+    });
+
+    // play/pause controls (toggle animations by pausing CSS)
+    const playBtn = document.getElementById('play');
+    const pauseBtn = document.getElementById('pause');
+    function setPaused(paused){
+      document.querySelectorAll('.stem,.petals,.center,.leaf').forEach(el=>el.style.animationPlayState = paused ? 'paused':'running');
+      if(paused) cancelAnimationFrame(draw);
+      else requestAnimationFrame(draw);
+    }
+    playBtn.addEventListener('click',()=>setPaused(false));
+    pauseBtn.addEventListener('click',()=>setPaused(true));
+
+    // start paused false
+    setPaused(false);
+  </script>
+</body>
+</html>
